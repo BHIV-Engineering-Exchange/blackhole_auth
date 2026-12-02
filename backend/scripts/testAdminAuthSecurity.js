@@ -39,11 +39,30 @@ async function login(email) {
   );
 }
 
+function startServer(port) {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port);
+    const onError = (err) => {
+      if (err && err.code === "EADDRINUSE") {
+        reject(new Error(`Port ${port} is already in use (EADDRINUSE)`));
+      } else {
+        reject(err);
+      }
+    };
+    server.once("error", onError);
+    server.once("listening", () => {
+      server.off("error", onError);
+      resolve(server);
+    });
+  });
+}
+
 async function runTests() {
-  const server = app.listen(PORT);
+  let server = null;
   const origEnvAdmins = process.env.ADMIN_EMAILS;
 
   try {
+    server = await startServer(PORT);
     // 1. admin@example.com without allowlisting -> denied admin
     const r1 = await login("admin@example.com");
     assert.strictEqual(r1.status, 200);
@@ -88,7 +107,9 @@ async function runTests() {
   } finally {
     if (origEnvAdmins === undefined) delete process.env.ADMIN_EMAILS;
     else process.env.ADMIN_EMAILS = origEnvAdmins;
-    server.close();
+    if (server) {
+      await new Promise((resolve) => server.close(() => resolve()));
+    }
   }
 }
 
