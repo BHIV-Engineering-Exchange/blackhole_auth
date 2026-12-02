@@ -189,12 +189,16 @@ app.post(["/api/login", "/api/auth/login", "/login", "/auth/login"], async (req,
   const isProduction = process.env.NODE_ENV === "production";
 
   const isAdminEmail = (e) => {
-    if (!e) return false;
+    if (typeof e !== "string") return false;
     const lower = e.trim().toLowerCase();
-    // Any email starting with 'admin@', containing 'admin', or in ADMIN_EMAILS gets administrator access
-    if (lower.startsWith("admin@") || lower.includes("admin")) return true;
-    if (ADMIN_EMAILS.includes(lower)) return true;
-    const envAdmins = (process.env.ADMIN_EMAILS || "")
+    if (!lower) return false;
+
+    const normalizedStaticAdmins = ADMIN_EMAILS.map((x) =>
+      String(x).trim().toLowerCase()
+    ).filter(Boolean);
+    if (normalizedStaticAdmins.includes(lower)) return true;
+
+    const envAdmins = String(process.env.ADMIN_EMAILS || "")
       .split(",")
       .map((x) => x.trim().toLowerCase())
       .filter(Boolean);
