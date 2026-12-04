@@ -178,6 +178,7 @@ app.post(["/api/login", "/api/auth/login", "/login", "/auth/login"], async (req,
 
   const ADMIN_EMAILS = [
     "admin@blackholeinfiverse.com",
+    "admin@blackhole.com",
     "admin@gurukul.com",
     "admin@gurukul",
     "admin@sampada.com",
