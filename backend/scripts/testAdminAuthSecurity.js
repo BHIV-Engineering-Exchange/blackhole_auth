@@ -103,7 +103,18 @@ async function runTests() {
     assert.strictEqual(r7.status, 200);
     assert.deepStrictEqual(r7.body.user.roles, ["admin"]);
 
-    console.log("All 7 Phase 2B admin privilege-escalation regression tests passed.");
+    // 8. Newly authorized admin@blackhole.com receives admin; admin.fake@example.com is denied
+    const r8a = await login("admin@blackhole.com");
+    assert.strictEqual(r8a.status, 200);
+    assert.deepStrictEqual(r8a.body.user.roles, ["admin"]);
+    assert.ok(r8a.body.user.allowedApps.includes("niyantran"));
+
+    const r8b = await login("admin.fake@example.com");
+    assert.strictEqual(r8b.status, 200);
+    assert.strictEqual(r8b.body.user.roles.includes("admin"), false);
+    assert.deepStrictEqual(r8b.body.user.roles, ["candidate"]);
+
+    console.log("All 8 Phase 2B admin privilege-escalation regression tests passed.");
   } finally {
     if (origEnvAdmins === undefined) delete process.env.ADMIN_EMAILS;
     else process.env.ADMIN_EMAILS = origEnvAdmins;
